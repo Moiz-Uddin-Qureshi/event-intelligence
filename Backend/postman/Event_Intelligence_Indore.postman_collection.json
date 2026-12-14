@@ -1,0 +1,209 @@
+{
+  "info": {
+    "_postman_id": "e1a7f3c2-9b14-4d21-8c34-indore2026",
+    "name": "Event Intelligence & Management System (Indore)",
+    "description": "Spring Boot 3 + MySQL 8 + JWT REST API collection for Event Intelligence & Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" },
+    { "key": "eventId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.indore@example.in\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Admin (Sets JWT Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eventpulse.in\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events CRUD",
+      "item": [
+        {
+          "name": "Get All Events",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events"
+          }
+        },
+        {
+          "name": "Get Event By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/{{eventId}}"
+          }
+        },
+        {
+          "name": "Create Event (Admin JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('eventId', json.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventName\": \"Indore Geospatial Innovation Meetup\",\n  \"description\": \"[DEMO DATA] Live showcase of Leaflet, OpenStreetMap, and Spring Boot analytics in Indore.\",\n  \"category\": \"Technology\",\n  \"eventDate\": \"2027-03-18\",\n  \"startTime\": \"10:30\",\n  \"endTime\": \"16:00\",\n  \"venueName\": \"Brilliant Convention Centre\",\n  \"city\": \"Indore\",\n  \"state\": \"Madhya Pradesh\",\n  \"country\": \"India\",\n  \"area\": \"Vijay Nagar\",\n  \"address\": \"Scheme 78 Part II, Vijay Nagar, Indore, MP\",\n  \"latitude\": 22.7533,\n  \"longitude\": 75.8937,\n  \"eventImage\": \"https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80\",\n  \"organizerName\": \"Indore Tech Collective\",\n  \"organizerEmail\": \"hello@indoretech.in\",\n  \"expectedVisitors\": 650\n}"
+            },
+            "url": "{{baseUrl}}/events"
+          }
+        },
+        {
+          "name": "Update Event (Admin JWT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventName\": \"Indore Geospatial Innovation Meetup (Updated)\",\n  \"description\": \"[DEMO DATA] Updated agenda for Leaflet and Spring Boot event intelligence workshop.\",\n  \"category\": \"Technology\",\n  \"eventDate\": \"2027-03-19\",\n  \"startTime\": \"11:00\",\n  \"endTime\": \"17:00\",\n  \"venueName\": \"Brilliant Convention Centre\",\n  \"city\": \"Indore\",\n  \"state\": \"Madhya Pradesh\",\n  \"country\": \"India\",\n  \"area\": \"Vijay Nagar\",\n  \"address\": \"Scheme 78 Part II, Vijay Nagar, Indore, MP\",\n  \"latitude\": 22.7533,\n  \"longitude\": 75.8937,\n  \"organizerName\": \"Indore Tech Collective\",\n  \"expectedVisitors\": 750\n}"
+            },
+            "url": "{{baseUrl}}/events/{{eventId}}"
+          }
+        },
+        {
+          "name": "Delete Event (Admin JWT)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/events/{{eventId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search & Location Intelligence",
+      "item": [
+        {
+          "name": "Search by Keyword",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/search?keyword=Indore"
+          }
+        },
+        {
+          "name": "Filter by Category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/category/Technology"
+          }
+        },
+        {
+          "name": "Filter by City",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/city/Indore"
+          }
+        },
+        {
+          "name": "Filter by Date Range",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/date?startDate=2026-12-01&endDate=2027-03-31"
+          }
+        },
+        {
+          "name": "Nearby Events (Haversine from Vijay Nagar)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/nearby?latitude=22.7533&longitude=75.8937&radius=6"
+          }
+        },
+        {
+          "name": "Map Markers (Indore)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/events/map?city=Indore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Analytics",
+      "item": [
+        {
+          "name": "Dashboard Summary Statistics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/statistics" }
+        },
+        {
+          "name": "Category Statistics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/category-statistics" }
+        },
+        {
+          "name": "Monthly Statistics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/monthly-statistics" }
+        },
+        {
+          "name": "City Statistics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/city-statistics" }
+        },
+        {
+          "name": "Location Density",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/location-density" }
+        },
+        {
+          "name": "Heatmap Coordinates",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/heatmap" }
+        }
+      ]
+    }
+  ]
+}

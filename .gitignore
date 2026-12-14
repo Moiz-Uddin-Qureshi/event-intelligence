@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+Frontend/node_modules/
+
+# Build & bundler outputs
+dist/
+Frontend/dist/
+.vite/
+Frontend/.vite/
+Backend/target/
+
+# Local databases & runtime uploads
+Backend/data/
+uploads/
+Backend/uploads/
+
+# Environment overrides & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local tooling artifacts
+.github/modernize/

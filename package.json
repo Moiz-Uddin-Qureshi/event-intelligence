@@ -1,0 +1,15 @@
+{
+  "name": "event-intelligence-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace scripts for Event Intelligence & Management System (Frontend + Backend)",
+  "scripts": {
+    "dev": "npm --prefix Frontend run dev",
+    "build": "npm --prefix Frontend run build",
+    "preview": "npm --prefix Frontend run preview",
+    "install:frontend": "npm --prefix Frontend install",
+    "backend": "mvn -f Backend/pom.xml spring-boot:run",
+    "backend:dev": "mvn -f Backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev",
+    "backend:test": "mvn -f Backend/pom.xml test"
+  }
+}
