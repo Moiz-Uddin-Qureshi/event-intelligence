@@ -41,6 +41,15 @@ Full-stack geospatial event discovery, lifecycle management, and analytics platf
   npm run build
   ```
 
+## Deployment
+
+* **Frontend (`Frontend/` on Vercel):**
+  * Set **Root Directory** to `Frontend` (`vercel.json` handles SPA routing).
+  * Set env var `VITE_API_BASE_URL=https://<your-backend-domain>/api` (see `Frontend/.env.example`).
+* **Backend (`Backend/` via Docker on Render / Railway / Fly.io):**
+  * Use `Backend/Dockerfile` with Root Directory `Backend`.
+  * Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS=https://<your-app>.vercel.app,https://*.vercel.app` (or set `SPRING_PROFILES_ACTIVE=dev` for embedded H2).
+
 ## Contributing
 
 1. Pull latest `main` and create a feature branch:

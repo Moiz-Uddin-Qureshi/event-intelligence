@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient, resolveApiAssetUrl } from './apiClient';
 
 /**
  * Normalize Spring Boot EventResponseDTO / EventMapDTO to unified frontend shape.
@@ -8,6 +8,7 @@ export function normalizeEvent(ev) {
   const rawTime = ev.startTime || ev.time || '10:00';
   const shortTime = typeof rawTime === 'string' ? rawTime.slice(0, 5) : '10:00';
   const price = ev.entryPrice || ev.price || 'Free';
+  const resolvedImage = resolveApiAssetUrl(ev.eventImage || ev.image || '');
   return {
     ...ev,
     id: String(ev.id),
@@ -21,8 +22,8 @@ export function normalizeEvent(ev) {
     endTime: typeof ev.endTime === 'string' ? ev.endTime.slice(0, 5) : ev.endTime || '',
     venue: ev.venueName || ev.venue || '',
     venueName: ev.venueName || ev.venue || '',
-    image: ev.eventImage || ev.image || '',
-    eventImage: ev.eventImage || ev.image || '',
+    image: resolvedImage,
+    eventImage: resolvedImage,
     organizer: ev.organizerName || ev.organizer || '',
     organizerName: ev.organizerName || ev.organizer || '',
     attendees: ev.expectedVisitors ?? ev.attendees ?? 250,
@@ -129,6 +130,6 @@ export const eventService = {
     const { data } = await apiClient.post('/uploads/images', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    return data?.url || '';
+    return resolveApiAssetUrl(data?.url || '');
   },
 };

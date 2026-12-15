@@ -5,6 +5,31 @@ export const AUTH_USER_KEY = 'event_intelligence_user_v1';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+/**
+ * Resolve backend-relative asset URLs (e.g. /api/uploads/images/...) against
+ * VITE_API_BASE_URL when Frontend and Backend are hosted on different origins.
+ */
+export function resolveApiAssetUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
+    return url;
+  }
+  if (url.startsWith('/') && /^https?:\/\//i.test(API_BASE_URL)) {
+    try {
+      const origin = new URL(API_BASE_URL).origin;
+      return `${origin}${url}`;
+    } catch {
+      return url;
+    }
+  }
+  return url;
+}
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 12000,
