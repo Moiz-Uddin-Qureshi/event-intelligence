@@ -56,6 +56,55 @@ export function formatEventDate(dateStr) {
 }
 
 /**
+ * Check whether an event date (YYYY-MM-DD) matches a free-text search query
+ * across ISO, formatted (e.g. "Dec 5, 2026", "December 2026"), and
+ * numeric slash/dash date formats.
+ */
+export function matchesEventDateQuery(dateStr, query) {
+  if (!dateStr || !query) return false;
+  const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!q) return true;
+
+  const raw = String(dateStr).trim().toLowerCase();
+  if (raw.includes(q)) return true;
+
+  const formattedShort = formatEventDate(dateStr).toLowerCase();
+  if (formattedShort.includes(q)) return true;
+
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return false;
+
+  const monthShort = d.toLocaleDateString('en-US', { month: 'short' }).toLowerCase();
+  const monthLong = d.toLocaleDateString('en-US', { month: 'long' }).toLowerCase();
+  const day = d.getDate();
+  const dayPadded = String(day).padStart(2, '0');
+  const month = d.getMonth() + 1;
+  const monthPadded = String(month).padStart(2, '0');
+  const year = d.getFullYear();
+
+  const candidates = [
+    `${monthLong} ${day}, ${year}`,
+    `${monthLong} ${dayPadded}, ${year}`,
+    `${monthShort} ${dayPadded}, ${year}`,
+    `${monthShort} ${year}`,
+    `${monthLong} ${year}`,
+    `${day} ${monthShort} ${year}`,
+    `${dayPadded} ${monthShort} ${year}`,
+    `${day} ${monthLong} ${year}`,
+    `${dayPadded} ${monthLong} ${year}`,
+    `${dayPadded}/${monthPadded}/${year}`,
+    `${day}/${month}/${year}`,
+    `${monthPadded}/${dayPadded}/${year}`,
+    `${month}/${day}/${year}`,
+    `${year}/${monthPadded}/${dayPadded}`,
+    `${dayPadded}-${monthPadded}-${year}`,
+    `${day}-${month}-${year}`,
+  ];
+
+  return candidates.some((c) => c.includes(q));
+}
+
+/**
  * Format 24-hour HH:mm string into 12-hour format.
  */
 export function formatEventTime(timeStr) {

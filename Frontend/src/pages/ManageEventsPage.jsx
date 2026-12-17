@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import { useEvents } from '../context/EventContext';
 import { EVENT_CATEGORIES, getCategoryMeta } from '../constants/categories';
-import { formatEventDate, formatEventTime, getEventStatus } from '../utils/geo';
+import {
+  formatEventDate,
+  formatEventTime,
+  getEventStatus,
+  matchesEventDateQuery,
+} from '../utils/geo';
 import DashboardSidebar from '../components/DashboardSidebar';
 import EventFormModal from '../components/EventFormModal';
 import EventImage from '../components/EventImage';
@@ -38,7 +43,8 @@ export default function ManageEventsPage() {
         ev.name?.toLowerCase().includes(q) ||
         ev.city?.toLowerCase().includes(q) ||
         ev.venue?.toLowerCase().includes(q) ||
-        ev.organizer?.toLowerCase().includes(q);
+        ev.organizer?.toLowerCase().includes(q) ||
+        matchesEventDateQuery(ev.date, q);
       const matchesCategory =
         categoryFilter === 'All' || ev.category === categoryFilter;
       return matchesQuery && matchesCategory;
@@ -129,7 +135,7 @@ export default function ManageEventsPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter events by title, venue, city, or organizer..."
+              placeholder="Filter events by title, date, venue, city, or organizer..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
             />
           </div>
